@@ -1,19 +1,28 @@
 # LocalMind AI — план обучения и разработки
 
-**Срок:** 8 недель · **Нагрузка:** 2 часа в день, 5–6 дней в неделю · **Формат:** сбалансированный · **Интерфейс:** минимальный, приоритет Backend и AI.
+**Срок:** 8 недель · **Нагрузка:** 2 часа в день, 5–6 дней в неделю · **Формат:** сбалансированный · **Интерфейс:** минимальный, приоритет Backend и AI.  
+**Целевой MVP:** Python-ориентированный AI Development Assistant; универсальность — долгосрочное направление, не обещание первой версии.
 
 > Цель — создать демонстрационный локальный AI-продукт и подтвердить навыки артефактами: кодом, тестами, спецификациями, evaluation-отчётом и документацией. Восемь недель не гарантируют формального уровня Middle+: уровень определяется самостоятельностью и качеством инженерных решений.
 
 ## 1. Продукт
 
-**LocalMind AI** — локальная платформа знаний: пользователь загружает PDF/DOCX/TXT/Markdown, система индексирует документы, отвечает на вопросы с цитатами и выполняет ограниченные исследовательские workflow.
+**LocalMind AI — AI Development Assistant.** Пользователь загружает идею, предложение, ТЗ, документацию или существующую кодовую базу. Система анализирует материалы, выявляет пробелы, задаёт уточняющие вопросы, формирует план разработки и помогает последовательно выполнять задачи, проверять результат и поддерживать актуальный прогресс.
 
-Основные свойства:
+Цель — убрать ручное составление плана, необходимость поддерживать контекст и писать сложные структурированные промпты. Пользователь взаимодействует с системой естественным языком, а система переводит работу в проверяемые проектные артефакты.
+
+Основной цикл: Intake → Discovery → Planning → Development Guidance → Review → Progress Update.
+
+Ключевые свойства:
 - Local-first: генерация через существующую Qwen, обслуживаемую llama.cpp.
-- RAG с указанием источников и контролируемым отказом при недостатке контекста.
-- Измеряемое качество retrieval и generation.
-- Ограниченные инструменты агента, подтверждение опасных действий.
-- Минимальный UI; Swagger UI или простая демонстрационная страница на старте.
+- Долгосрочно — stack-agnostic сопровождение проектов; первый MVP глубоко работает с Python-репозиториями, собственный backend LocalMind — Python.
+- Требования, задачи, зависимости и статусы представлены структурированно.
+- Семантический поиск по требованиям, документам, коду и решениям обеспечивает контекст.
+- У каждого извлечённого факта есть источник; предположения и неизвестные явно помечаются.
+- Пользователь подтверждает существенные решения и действия с побочными эффектами.
+- Система не обещает полностью автономную или безошибочную разработку.
+
+Подробное видение: `specs/000-product-vision.md`.
 
 ## 2. Ограничения
 
@@ -34,26 +43,28 @@
 | БД и ORM | PostgreSQL, SQLAlchemy 2 Async, Alembic |
 | Векторы | pgvector |
 | Embeddings | Sentence Transformers; модель выбрать и проверить на русском корпусе |
-| Документы | PyMuPDF, python-docx |
-| Агентные workflow | LangGraph |
+| Документы и код | PyMuPDF, python-docx; безопасные парсеры исходников добавлять по необходимости |
+| Агентные workflow | Простой Python workflow сначала; LangGraph только если появится реальная сложность состояния/ветвления |
 | Тесты | pytest |
-| Evaluation | DeepEval, Ragas |
-| Observability | Langfuse |
+| Evaluation | Собственный фиксированный dataset + pytest; DeepEval или Ragas — выбрать максимум один при доказанной пользе |
+| Observability | структурированные логи и tracing сначала; Langfuse — опционально после появления нескольких AI-шагов |
 | Логи | structlog или стандартный logging |
-| Фоновые задачи | Celery + Redis — только если оправдано |
+| Фоновые задачи | синхронно/async в приложении сначала; очередь — только при длительной обработке и доказанной необходимости |
 | Развёртывание | Docker Compose |
 | CI | GitHub Actions |
-| Нагрузочное тестирование | Locust |
+| Нагрузочное тестирование | простые измерения и профиль нагрузки; Locust — опционально для отдельного нагрузочного этапа |
 
-Для знакомства, не обязательного внедрения: LangChain, LlamaIndex, Qdrant, LiteLLM, Pydantic AI, MCP Python SDK, Promptfoo, MLflow, Transformers, PyTorch.
+Не внедрять библиотеки «для резюме». Кандидаты для последующего сравнения: LangGraph, LangChain, LlamaIndex, Qdrant, LiteLLM, Pydantic AI, MCP Python SDK, Promptfoo, MLflow, Transformers, PyTorch. Выбор фиксировать ADR только при наличии конкретной проблемы и критериев сравнения.
 
 ## 4. Инженерные практики
 
 ### SDD — Spec-Driven Development
 Для каждой функции: проблема → требования → API/данные → архитектурное решение → критерии приёмки → тест-план → декомпозиция → реализация → проверка и документация. Не начинать кодирование при неоднозначных требованиях.
 
+Для состояния проекта использовать PostgreSQL как источник истины; pgvector — для семантического поиска; оригиналы документов и код — в файловом хранилище/Git. См. `specs/ADR-001-project-memory-storage.md`.
+
 ### TDD и тестирование
-Использовать Red → Green → Refactor там, где это полезно. Разделять unit/integration/contract tests и evaluation-тесты. Не проверять свободный ответ LLM точным совпадением строки; проверять структуру, инварианты и качество на фиксированном датасете.
+Использовать Red → Green → Refactor там, где это полезно. Разделять unit/integration/contract tests и evaluation-тесты. Не проверять свободный ответ LLM точным совпадением строки; проверять структуру, инварианты и качество на фиксированном датасете. Evaluation начинается вместе с первым AI use case: сначала 5–10 ручных эталонных сценариев, затем расширение набора; не откладывать его до Недели 5.
 
 ### Паттерны
 - Separation of Concerns, Dependency Inversion.
@@ -95,10 +106,10 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 - [ ] Unit-тесты используют fake/mock client.
 - [ ] Настройки запуска Qwen/llama.cpp не изменялись.
 
-## Неделя 2 — Python AI Backend
+## Неделя 2 — Python AI Backend и Project Workspace
 **Теория:** type hints, Protocol/ABC, dataclasses, async/await, asyncio tasks/cancellation, FastAPI routing/dependencies/middleware, Pydantic v2, SQL, PostgreSQL, SQLAlchemy 2 Async, transactions, pooling, Alembic, DTO, Service Layer, Repository, Clean/Hexagonal Architecture.
 
-**Задача проекта:** добавить PostgreSQL, миграции и сущности Conversation/Message; реализовать CRUD диалогов, историю сообщений, пагинацию, валидацию и разделение API/application/domain/infrastructure.
+**Задача проекта:** добавить PostgreSQL, миграции и минимальный Project Workspace: Project, SourceAsset, Conversation/Message (если диалог нужен для Discovery), ProjectEvent. Реализовать создание/получение проекта, изоляцию данных по project_id, хранение сообщений и событий, пагинацию, валидацию и разделение API/application/infrastructure. Не моделировать весь будущий домен заранее: Requirement/Task/Plan появятся в соответствующих неделях после уточнения use cases.
 
 **Контрольное задание:** спроектировать backend диалогов на FastAPI + Pydantic v2 + SQLAlchemy Async + PostgreSQL. Предоставить API-контракты, критерии приёмки, edge cases и тест-план; решение не показывать до попытки.
 
@@ -112,7 +123,7 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 ## Неделя 3 — Embeddings и Vector Search
 **Теория:** embeddings, vector space, cosine similarity, dot product, Euclidean distance, normalization, размерность, Sentence Transformers, мультиязычные модели, exact/approximate nearest neighbors, HNSW, Top-K, metadata filtering.
 
-**Задача проекта:** выбрать embedding-модель с поддержкой русского языка и проверить на выборке; создать Embedding Service, подключить pgvector, хранить векторы и метаданные, реализовать semantic search и фильтрацию.
+**Задача проекта:** выбрать embedding-модель с поддержкой русского языка и проверить на небольшом доменном наборе; создать Embedding Service, подключить pgvector и реализовать semantic search по проектным материалам. До выбора модели создать маленький retrieval evaluation set и baseline. Хранить provenance и версию индексируемого источника. Структурированные статусы и задачи остаются в PostgreSQL, а не выводятся из similarity search.
 
 **Контрольное задание:** реализовать поиск по коллекции текстов; обосновать метрику, индекс, Top-K и фильтры; проверить похожие слова с разным смыслом, русский/английский и нерелевантные результаты.
 
@@ -122,10 +133,10 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 - [ ] Есть тесты граничных случаев.
 - [ ] Сравнены минимум две конфигурации модели/поиска.
 
-## Неделя 4 — RAG Engineering
+## Неделя 4 — Source Intake и Retrieval
 **Теория:** document ingestion/parsing, PDF/DOCX extraction, очистка и метаданные, fixed/recursive/semantic chunking, overlap, indexing/retrieval/generation, BM25, hybrid search, Reciprocal Rank Fusion, query rewriting, reranking, contextual compression, context assembly, grounding, citations, prompt injection.
 
-**Задача проекта:** обработка PDF/DOCX/TXT/Markdown; pipeline загрузки; несколько стратегий chunking; semantic и keyword retrieval; hybrid retrieval и reranking; ответы с цитатами и отказ при недостатке подтверждений.
+**Задача проекта:** реализовать Source Intake для текстовых описаний, PDF/DOCX/Markdown/TXT и ZIP-снимка ограниченного Python-репозитория. Ввести лимиты размера/количества файлов, защиту от zip-slip/path traversal, игнорирование бинарных файлов, секретов и generated directories. Извлекать текст и метаданные, сохранять оригинал и provenance, индексировать chunks; поддержать обновление/удаление источников и обнаружение устаревшего индекса. Добавить semantic retrieval; keyword/hybrid search — только если baseline покажет, что semantic search недостаточен. На этом этапе система ищет контекст, но ещё не генерирует полный план автоматически.
 
 **Контрольное задание:** RAG для документов. Проверить отсутствующий ответ, противоречия, несколько вопросов, сведения в разных файлах, нерелевантные результаты и prompt injection в документе.
 
@@ -136,24 +147,24 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 - [ ] Недостаток данных приводит к контролируемому отказу.
 - [ ] Есть контрольные вопросы и сравнение двух retrieval-конфигураций.
 
-## Неделя 5 — Evaluation и Observability
-**Теория:** golden/synthetic datasets, deterministic tests vs LLM evaluation, LLM-as-a-Judge, faithfulness, answer relevancy, context precision/recall, Recall@K, MRR/NDCG на базовом уровне, regression testing, reproducibility, tracing, spans, latency, token usage, prompt/version tracking.
+## Неделя 5 — Discovery, Planning и Evaluation
+**Теория:** requirements engineering, functional/non-functional requirements, constraints, assumptions, ambiguity, conflict detection, clarification strategy, decomposition, dependency graph, acceptance criteria, architecture proposals/trade-offs; углубление evaluation: golden/synthetic datasets, deterministic tests vs LLM evaluation, LLM-as-a-Judge и его ограничения, faithfulness, answer relevancy, context precision/recall, Recall@K, MRR/NDCG на базовом уровне, regression testing, reproducibility, tracing, spans, latency, token usage, prompt/version tracking.
 
-**Задача проекта:** подготовить 50–100 вопросов с ожидаемыми ответами и источниками; подключить DeepEval и/или Ragas; настроить Langfuse tracing; измерять latency parsing/embedding/retrieval/reranking/generation; сравнить конфигурации и сформировать отчёт.
+**Задача проекта:** реализовать Discovery и Planning pipeline: извлечение требований с provenance, классификацию фактов/допущений/вопросов/рисков, обнаружение конфликтов, диалог уточнения, Project Brief, архитектурные предложения, этапы и задачи с зависимостями и критериями приёмки. Хранить версии плана и объяснимые изменения между версиями. Расширить evaluation-набор, созданный ранее, и оценивать полноту требований, корректность источников, полезность вопросов и качество декомпозиции; добавить tracing.
 
 **Контрольное задание:** оценить готовый RAG, найти минимум пять типов ошибок, предложить улучшения и объяснить ограничения LLM-as-a-Judge.
 
 **Критерии:**
-- [ ] Есть версионируемый evaluation dataset.
-- [ ] Evaluation запускается повторяемо.
-- [ ] Метрики retrieval и generation разделены.
-- [ ] Трассы помогают найти проблемный этап.
-- [ ] Есть baseline и отчёт улучшенной конфигурации.
+- [ ] Требования, допущения, риски и открытые вопросы представлены раздельно.
+- [ ] Система задаёт уточняющие вопросы по критическим пробелам.
+- [ ] План содержит зависимости и критерии приёмки.
+- [ ] Есть версионируемый evaluation dataset для retrieval и planning.
+- [ ] Evaluation и трассировка помогают находить ошибки pipeline.
 
 ## Неделя 6 — Agents и Agentic Workflows
 **Теория:** workflow vs agent, tool/function calling, ReAct, agent loop, planning/execution, LangGraph state/nodes/edges/conditional routing, checkpointing, persistent state, limits, Human-in-the-loop, MCP client/server/tools/resources/prompts, single vs multi-agent trade-offs.
 
-**Задача проекта:** создать Research Assistant на LangGraph с инструментами `search_documents`, `search_chunks`, `get_document`, `compare_documents`, `summarize_document`, `create_report`. Добавить валидацию аргументов, лимит шагов, обработку ошибок, checkpointing и подтверждение действий с побочными эффектами. MCP server — дополнительная задача.
+**Задача проекта:** создать контролируемый Development Workflow на простом Python workflow; перейти на LangGraph только если тестируемые требования к checkpointing/ветвлению/возобновлению действительно оправдывают его: выбрать задачу, собрать её контекст из требований/кода/ADR/прогресса, предложить план реализации, подготовить изменения и тест-план, провести review, запросить подтверждение и обновить прогресс. Ограничить инструменты чтением/разрешёнными действиями; опасные операции требуют подтверждения. MCP — дополнительная задача.
 
 **Контрольное задание:** проверить неверный выбор инструмента, ошибку инструмента, некорректные аргументы, отмену, восстановление состояния и запрещённое действие.
 
@@ -167,7 +178,7 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 ## Неделя 7 — Production AI Engineering
 **Теория:** timeout, retry/backoff, idempotency, circuit breaker, graceful degradation, rate limiting, concurrency, caching, connection pooling, queues, prompt injection, data leakage, secrets management, access control, file limits, logs/metrics/health checks, Docker/Compose/CI, OWASP Top 10 for LLM Applications.
 
-**Задача проекта:** реализовать необходимые механизмы отказоустойчивости; фоновые задачи индексации (Celery + Redis только при обоснованной необходимости); idempotency, лимиты файлов и запросов, ограничения инструментов, структурированные логи, health checks, Docker Compose и CI.
+**Задача проекта:** обеспечить изоляцию проектов, контроль доступа, безопасность файлов и репозиториев, защиту от prompt injection и утечек; идемпотентную индексацию и обработку изменений; лимиты файлов/запросов/инструментов; аудит действий; проверку устаревания источников; Docker Compose и CI. Очереди и фоновые workers добавлять только если обработка файлов блокирует API или нужна надёжная повторная доставка.
 
 **Контрольное задание:** failure-mode review для недоступности LLM/БД/очереди, повторного запуска задачи, слишком большого файла и попытки агента обратиться к запрещённому ресурсу.
 
@@ -182,7 +193,7 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 ## Неделя 8 — System Design и портфолио
 **Теория:** system design, архитектурные trade-offs, stateless services, горизонтальное масштабирование, fault tolerance, backpressure, индексы и оптимизация запросов, SLO/SLA на концептуальном уровне, latency/throughput/bottlenecks, конкурентные запросы к локальному inference server, benchmark methodology.
 
-**Задача проекта:** аудит архитектуры, тестов, типизации, безопасности; измерение latency этапов; ограниченный нагрузочный тест; проверка конкурентных запросов к llama.cpp; README, диаграммы, ADR, evaluation и benchmark reports; короткая демонстрация.
+**Задача проекта:** завершить end-to-end сценарий: загрузка исходных материалов → уточнение требований → согласование плана → выполнение задачи → review → обновление памяти и прогресса. Провести аудит архитектуры, тестов, безопасности и retrieval; измерить latency; подготовить README, диаграммы, ADR, evaluation/benchmark reports и демонстрацию.
 
 **Контрольное задание:** комплексное собеседование Middle AI Engineer по Backend, LLM, RAG, Agents, Evaluation и Production. Для решений объяснить альтернативы и последствия.
 
@@ -222,10 +233,11 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 4. Unit/integration/e2e tests.
 5. Evaluation dataset и отчёт.
 6. Benchmark report с методикой.
-7. Демонстрация RAG с цитатами.
-8. Демонстрация agent workflow.
-9. Docker Compose и CI.
-10. Раздел Known Limitations.
+7. Демонстрация source-grounded Discovery и Planning с трассировкой требований до источников.
+8. Демонстрация retrieval/context assembly для выбранной задачи.
+9. Демонстрация контролируемого workflow с подтверждением пользователя.
+10. Docker Compose и CI.
+11. Раздел Known Limitations.
 
 ## 8. Ежедневный ритм (2 часа)
 
@@ -241,3 +253,14 @@ Prompt templates, few-shot, structured output, tool calling, RAG, hybrid search,
 Переходить дальше после того, как можешь своими словами объяснить ключевые концепции, самостоятельно внести изменение, написать/исправить тест, обосновать архитектурное решение и назвать ограничения реализации.
 
 **Главный результат:** способность самостоятельно спроектировать, реализовать, измерить и объяснить локальный AI-продукт, а не просто подключить набор библиотек.
+
+
+## 10. Уточнённая стратегия MVP и защита от scope creep
+
+**Первый сквозной сценарий:** пользователь создаёт проект, загружает описание идеи и небольшой Python-репозиторий/документы, получает извлечённые требования с источниками, отвечает на критические вопросы, подтверждает план, выбирает одну задачу и получает проверяемый контекстный пакет для её реализации. После review пользователь подтверждает статус; система сохраняет событие и новую версию состояния.
+
+**Не строить в первой версии:** универсальную поддержку всех языков, автоматический запуск кода, автоматические Git commit/push/merge, multi-agent систему, real-time collaboration, SaaS multi-tenancy, отдельный vector database cluster, очередь задач без измеренной необходимости.
+
+**Правило по инструментам:** каждая новая библиотека должна отвечать на конкретное требование, которое неудобно/ненадёжно реализовать текущими средствами. Перед добавлением сравнить минимум простую реализацию и библиотеку по сложности, тестируемости, lifecycle, совместимости и эксплуатационной цене.
+
+**Правило по оценке качества:** у каждого AI use case должны быть входные fixtures, ожидаемые структурные свойства, негативные случаи и regression tests. LLM-as-a-Judge может быть дополнительным сигналом, но не единственным критерием приёмки.
