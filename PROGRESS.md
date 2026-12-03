@@ -1,7 +1,7 @@
 # LocalMind AI — прогресс обучения и разработки
 
 **План:** 8 недель · 2 часа в день · сбалансированный формат  
-**Текущий статус:** Неделя 1 — LLM Fundamentals частично изучены; реализация SPEC-001 не начата  
+**Текущий статус:** Теория Недели 1 пройдена; контрольное интервью и реализация SPEC-001 не начаты  
 **Текущая неделя:** 1  
 **Версия продуктового направления:** 2.1 — AI Development Assistant (после критического review)
 
@@ -28,7 +28,7 @@ LocalMind AI переориентирован с локальной платфо
 
 | Неделя | Тема | Статус | Артефакт |
 |---|---|---|---|
-| 1 | LLM Fundamentals и локальная модель | Теория частично изучена; SPEC-001 и реализация не начаты | LLM adapter, chat API |
+| 1 | LLM Fundamentals и локальная модель | Теория пройдена; контрольное интервью и практика SPEC-001 впереди | LLM adapter, chat API |
 | 2 | Python AI Backend | Не начата | Project Workspace, PostgreSQL, persistence |
 | 3 | Embeddings и Vector Search | Значительная часть базовых понятий разобрана досрочно; практики нет | Embedding service, pgvector, semantic retrieval |
 | 4 | Source Intake и Retrieval | Предварительно изучены chunking/retrieval; практики нет | Parsing, provenance, code/document indexing |
@@ -42,6 +42,7 @@ LocalMind AI переориентирован с локальной платфо
 | Дата | Тема/задача | Что изучено | Что осталось | Самооценка 1–5 |
 |---|---|---|---|---|
 | 2026-12-01 — 2026-12-02 | LLM, embeddings, vector search и RAG fundamentals | Tokenization, token IDs, context window и бюджет контекста; Transformer на концептуальном уровне; KV cache и quantization на базовом уровне; chunks/overlap; различие token embeddings и document embeddings; embedding model и pooling; inference vs training; embeddings документов и query embeddings; Retriever и Vector DB; cosine similarity, dot product, Euclidean distance, normalization; ANN/HNSW; metadata filtering, Top-K, MMR и роль Retriever/application logic | Неделя 1: roles, inference lifecycle, GGUF, sampling, streaming, hallucinations, OpenAI-compatible API, prompt templates, few-shot, structured output. Неделя 3: закрепить теорию и перейти к реализации только по плану. Неделя 4: parsing/provenance/chunking/retrieval глубже. Проектная реализация пока не подтверждена | — |
+| 2026-12-03 | Завершение теории Недели 1 — LLM Fundamentals | Роли сообщений (system/developer/user/assistant/tool); inference lifecycle; prefill/decode; KV cache; GGUF и quantization; temperature/top-p/max tokens; streaming и отмена генерации; hallucinations, prompt constraints и grounding; OpenAI-compatible API и OpenAI Python SDK; Prompt Templates; few-shot prompting; structured output, JSON mode и Pydantic validation. Разобраны различия между синтаксической проверкой JSON, проверкой схемы и бизнес-валидацией | Контрольное интервью Junior по критериям PLAN.md; практическая проверка существующего llama.cpp endpoint; реализация SPEC-001 (LLM Adapter, FastAPI endpoints, обычный/streaming вызов, ошибки/таймауты, request ID, latency, fake/mock tests) | — |
 | 2026-12-02 | Изменение концепции LocalMind AI | Определено новое направление AI Development Assistant и принцип разделения PostgreSQL / pgvector / Git & file storage | Уточнить MVP и спецификации по мере прохождения учебного плана | — |
 | 2026-12-02 | Критический review v2 и обновление набора до v3 | Сужен первый MVP до Python-ориентированного вертикального сценария; уточнены ожидаемые артефакты, evaluation, версии плана, безопасность ZIP и правила выбора библиотек; добавлена Draft SPEC-002 | Утвердить документы после обсуждения; не считать новую спецификацию реализованной | — |
 
@@ -50,8 +51,16 @@ LocalMind AI переориентирован с локальной платфо
 ### Неделя 1 — LLM integration
 - [ ] Объясняю разницу между LLM и inference server.
 - [x] Понимаю tokenization и context window на базовом уровне.
-- [ ] Понимаю inference, роли сообщений, sampling и основные параметры генерации.
-- [ ] Понимаю streaming, hallucinations, OpenAI-compatible API, prompt templates, few-shot и structured output.
+- [x] Разобрал Transformer на концептуальном уровне.
+- [x] Понимаю роли сообщений и inference lifecycle, включая prefill/decode.
+- [x] Понимаю GGUF, quantization и влияние размера весов на доступную VRAM для KV cache.
+- [x] Понимаю temperature, top-p и max tokens.
+- [x] Понимаю streaming, его влияние на time-to-first-token и ограничения отмены генерации.
+- [x] Понимаю hallucinations, prompt constraints и grounding; знаю, что инструкции не гарантируют отсутствие галлюцинаций.
+- [x] Понимаю OpenAI-compatible API и назначение OpenAI Python SDK.
+- [x] Понимаю Prompt Templates и few-shot prompting.
+- [x] Понимаю structured output, JSON mode и Pydantic/schema validation.
+- [ ] Прошёл контрольное интервью Junior по темам недели.
 - [ ] Проверил существующий llama.cpp endpoint без изменения его настроек.
 - [ ] Реализовал LLM adapter, обработку ошибок и тесты.
 
@@ -104,6 +113,6 @@ LocalMind AI переориентирован с локальной платфо
 
 ## Следующий шаг
 
-Продолжить Неделю 1 по `PLAN.md`: изучить оставшиеся LLM Fundamentals и проверить существующий `/v1/models` endpoint. Не начинать embeddings, RAG или реализацию планировщика раньше предусмотренного этапа. Новая концепция меняет целевой продукт и будущие проектные задачи, но не отменяет фундаментальный порядок обучения.
+Теория Недели 1 завершена. Перейти к практической части SPEC-001 по `PLAN.md`: сначала проверить существующий `/v1/models` endpoint и зафиксировать фактический model ID, base URL и требования к API key/streaming. Затем подключить Qwen через OpenAI Python SDK и реализовать LLM Adapter и FastAPI-интеграцию. Не менять существующие настройки запуска Qwen/llama.cpp; не запускать второй inference server и не скачивать другую генеративную модель. Не считать практические критерии выполненными до проверок и тестов.
 
 **Правило:** не отмечать задачу выполненной только потому, что код сгенерирован или приложение однажды запустилось. Нужны проверка, тесты и понимание реализации.
